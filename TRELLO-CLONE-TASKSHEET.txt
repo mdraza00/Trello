@@ -1,0 +1,6 @@
+############ TRELLO CLONE ############
+
+1. Login Page
+2. Signup Page
+3. Dashboard Page  - USERS CAN VIEW BOARDS, CREATE BORDERS, DELETE BOARDS
+4. Board Page	- MAINTAINING TASKS
