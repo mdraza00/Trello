@@ -6,7 +6,7 @@ export interface IReqUser {
 declare global {
   namespace Express {
     interface Request {
-      user?: reqUser;
+      user?: IReqUser;
     }
   }
 }

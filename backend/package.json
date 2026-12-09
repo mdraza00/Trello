@@ -3,10 +3,16 @@
   "module": "index.ts",
   "type": "module",
   "private": true,
+  "overrides": {
+    "uniku": {
+      "@noble/hashes": "$@noble/hashes"
+    }
+  },
   "scripts": {
     "dev": "bun --watch ./index.ts",
     "typecheck": "bun check",
     "contract:emit": "prisma contract emit",
+    "migration-plan": "bunx --no-install prisma migration plan --<name of migration>--",
     "migration-status": "prisma migration status",
     "migrate": "prisma db migrate"
   },
@@ -19,6 +25,7 @@
     "typescript": "^7"
   },
   "dependencies": {
+    "@noble/hashes": "^2.5.0",
     "@prisma/orm-family-sql": "8.0.0-rc.28",
     "@prisma/orm-framework": "8.0.0-rc.28",
     "@prisma/orm-postgres": "8.0.0-rc.28",

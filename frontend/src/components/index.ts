@@ -10,3 +10,5 @@ export * from "./TrelloNavLogo";
 export * from "./CrossIcon";
 export * from "./CreateBoard";
 export * from "./SelectedIcon";
+export * from "./Navbar";
+export * from "./PlusIcon";

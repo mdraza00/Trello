@@ -7,4 +7,13 @@ model User {
   password  String
   createdAt DateTime           @default(now()) @onCreate(now())
   updatedAt temporal.UpdatedAt
+  boards    Board[]
+}
+
+model Board {
+  id              Int    @id @default(autoincrement())
+  boardTitle      String
+  boardBackground String
+  userId          Int
+  User            User   @relation(fields: [userId], references: [id])
 }
