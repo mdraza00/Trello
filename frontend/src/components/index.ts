@@ -12,3 +12,5 @@ export * from "./CreateBoard";
 export * from "./SelectedIcon";
 export * from "./Navbar";
 export * from "./PlusIcon";
+export * from "./AddList";
+export * from "./List";

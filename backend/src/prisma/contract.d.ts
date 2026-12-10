@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'fe0bf5708e8e3a43caca0bfe0d0e31a7944e5324bdd36267fce71d3b95863e52'>;
+  StorageHashBase<'9e2e30e1226dfb9c736fff90f4c30f52059c343b08546d54b61aed74db2f31b9'>;
 export type ExecutionHash =
-  ExecutionHashBase<'ca1db206ab948980eb4c846b0b2f2d095ac266f988fc0a5039aa7a1b40945695'>;
+  ExecutionHashBase<'99a86fc10169cab4b35dcad73c2cc0923ae76b7d22d2132b5fe480994f7b48a7'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -310,7 +310,25 @@ export namespace Models {
     id: FieldOutputTypes['public']['Board']['id'];
     userId: FieldOutputTypes['public']['Board']['userId'];
     User: public_User;
-    readonly [RelationKeys]?: 'User';
+    lists: public_List[];
+    readonly [RelationKeys]?: 'User' | 'lists';
+  };
+  export type public_List = {
+    boardId: FieldOutputTypes['public']['List']['boardId'];
+    createdAt: FieldOutputTypes['public']['List']['createdAt'];
+    id: FieldOutputTypes['public']['List']['id'];
+    title: FieldOutputTypes['public']['List']['title'];
+    updatedAt: FieldOutputTypes['public']['List']['updatedAt'];
+    Board: public_Board;
+    listTasks: public_ListTask[];
+    readonly [RelationKeys]?: 'Board' | 'listTasks';
+  };
+  export type public_ListTask = {
+    id: FieldOutputTypes['public']['ListTask']['id'];
+    listId: FieldOutputTypes['public']['ListTask']['listId'];
+    title: FieldOutputTypes['public']['ListTask']['title'];
+    List: public_List;
+    readonly [RelationKeys]?: 'List';
   };
   export type public_User = {
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
@@ -328,6 +346,8 @@ export namespace Models {
 export declare const models: {
   public: {
     Board: Models.public_Board;
+    List: Models.public_List;
+    ListTask: Models.public_ListTask;
     User: Models.public_User;
   };
 };
@@ -406,6 +426,121 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly List: {
+              columns: {
+                readonly boardId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'List_boardId_idx_74a7b59d';
+                  readonly prefix: 'List_boardId_idx';
+                  readonly columns: readonly ['boardId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'List';
+                    readonly columns: readonly ['boardId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Board';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ListTask: {
+              columns: {
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly listId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'ListTask_listId_idx_0033d367';
+                  readonly prefix: 'ListTask_listId_idx';
+                  readonly columns: readonly ['listId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ListTask';
+                    readonly columns: readonly ['listId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'List';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly User: {
               columns: {
                 readonly createdAt: {
@@ -478,6 +613,8 @@ type ContractBase = Omit<
   readonly targetFamily: 'sql';
   readonly roots: {
     readonly Board: { readonly namespace: 'public' & NamespaceId; readonly model: 'Board' };
+    readonly List: { readonly namespace: 'public' & NamespaceId; readonly model: 'List' };
+    readonly ListTask: { readonly namespace: 'public' & NamespaceId; readonly model: 'ListTask' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
   };
   readonly domain: {
@@ -513,6 +650,14 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly lists: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'List' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['boardId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'Board';
@@ -522,6 +667,110 @@ type ContractBase = Omit<
                 readonly boardTitle: { readonly column: 'boardTitle' };
                 readonly id: { readonly column: 'id' };
                 readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly List: {
+            readonly fields: {
+              readonly boardId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly Board: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Board';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['boardId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly listTasks: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ListTask';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['listId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'List';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly boardId: { readonly column: 'boardId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly title: { readonly column: 'title' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly ListTask: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly listId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly List: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'List' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['listId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ListTask';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly listId: { readonly column: 'listId' };
+                readonly title: { readonly column: 'title' };
               };
             };
           };
@@ -622,6 +871,35 @@ type ContractBase = Omit<
     readonly executionHash: ExecutionHash;
     readonly mutations: {
       readonly defaults: readonly [
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'List';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'List';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
         {
           readonly onCreate: {
             readonly id: 'timestampNow';

@@ -12,7 +12,7 @@
     "dev": "bun --watch ./index.ts",
     "typecheck": "bun check",
     "contract:emit": "prisma contract emit",
-    "migration-plan": "bunx --no-install prisma migration plan --<name of migration>--",
+    "migration-plan": "bunx --no-install prisma migration plan --name <name of migration>",
     "migration-status": "prisma migration status",
     "migrate": "prisma db migrate"
   },

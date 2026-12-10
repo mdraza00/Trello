@@ -1,0 +1,151 @@
+[
+  {
+    "id": "table.List",
+    "label": "Create table \"List\"",
+    "summary": "Creates table \"List\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "List"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"List\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"List\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"List\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"List\"",
+        "sql": "CREATE TABLE \"public\".\"List\" (\n  \"boardId\" int4 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"List\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"List\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"List\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.List.List_boardId_idx_74a7b59d",
+    "label": "Create index \"List_boardId_idx_74a7b59d\" on \"List\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "List_boardId_idx_74a7b59d",
+        "table": "List"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"List_boardId_idx_74a7b59d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"List_boardId_idx_74a7b59d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"List_boardId_idx_74a7b59d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"List_boardId_idx_74a7b59d\"",
+        "sql": "CREATE INDEX \"List_boardId_idx_74a7b59d\" ON \"public\".\"List\" (\"boardId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"List_boardId_idx_74a7b59d\" exists on \"List\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"List_boardId_idx_74a7b59d\"",
+          "i",
+          "I",
+          "\"public\".\"List\"",
+          "btree",
+          "[\"boardId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.List.List_boardId_fkey",
+    "label": "Add foreign key \"List_boardId_fkey\" on \"List\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "List_boardId_fkey",
+        "table": "List"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"List_boardId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "List_boardId_fkey",
+          "public",
+          "\"public\".\"List\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"List_boardId_fkey\" on \"List\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"List_boardId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"List\"\nADD CONSTRAINT \"List_boardId_fkey\"\nFOREIGN KEY (\"boardId\")\nREFERENCES \"public\".\"Board\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"List_boardId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "List_boardId_fkey",
+          "public",
+          "\"public\".\"List\"",
+          "f",
+          "[\"boardId\"]",
+          "\"public\".\"Board\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

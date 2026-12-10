@@ -15,5 +15,23 @@ model Board {
   boardTitle      String
   boardBackground String
   userId          Int
+  lists           List[]
   User            User   @relation(fields: [userId], references: [id])
+}
+
+model List {
+  id        Int                @id @default(autoincrement())
+  title     String
+  boardId   Int
+  createdAt DateTime           @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+  listTasks ListTask[]
+  Board     Board              @relation(fields: [boardId], references: [id])
+}
+
+model ListTask {
+  id     Int    @id @default(autoincrement())
+  title  String
+  listId Int
+  List   List   @relation(fields: [listId], references: [id])
 }
